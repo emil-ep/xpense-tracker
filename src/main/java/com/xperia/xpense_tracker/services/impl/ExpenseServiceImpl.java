@@ -3,7 +3,15 @@ package com.xperia.xpense_tracker.services.impl;
 import com.xperia.xpense_tracker.DescriptionNormaliser;
 import com.xperia.xpense_tracker.cache.CacheService;
 import com.xperia.xpense_tracker.models.ParsedRowData;
-import com.xperia.xpense_tracker.models.entities.tracker.*;
+import com.xperia.xpense_tracker.models.entities.tracker.Expenses;
+import com.xperia.xpense_tracker.models.entities.tracker.SyncStatusEnum;
+import com.xperia.xpense_tracker.models.entities.tracker.SyncStatus;
+import com.xperia.xpense_tracker.models.entities.tracker.Tag;
+import com.xperia.xpense_tracker.models.entities.tracker.RemovedExpense;
+import com.xperia.xpense_tracker.models.entities.tracker.ExpenseFields;
+import com.xperia.xpense_tracker.models.entities.tracker.Statements;
+import com.xperia.xpense_tracker.models.entities.tracker.UserBankAccount;
+import com.xperia.xpense_tracker.models.entities.tracker.TrackerUser;
 import com.xperia.xpense_tracker.models.fileProcessors.FileProcessor;
 import com.xperia.xpense_tracker.models.fileProcessors.FileProcessorFactory;
 import com.xperia.xpense_tracker.models.request.StatementPreviewRequest;
@@ -11,7 +19,12 @@ import com.xperia.xpense_tracker.models.request.UpdateExpenseRequest;
 import com.xperia.xpense_tracker.models.response.MonthlyDebitSummary;
 import com.xperia.xpense_tracker.repository.tracker.ExpensesRepository;
 import com.xperia.xpense_tracker.repository.tracker.RemovedExpensesRepository;
-import com.xperia.xpense_tracker.services.*;
+import com.xperia.xpense_tracker.services.ExpenseService;
+import com.xperia.xpense_tracker.services.SyncStatusService;
+import com.xperia.xpense_tracker.services.StatementService;
+import com.xperia.xpense_tracker.services.UserBankAccountService;
+import com.xperia.xpense_tracker.services.RemovedExpensesService;
+import com.xperia.xpense_tracker.services.TagService;
 import jakarta.persistence.Tuple;
 import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
@@ -381,6 +394,15 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     public List<Statements> findDistinctStatementsOfExpenses() {
         return expensesRepository.findDistinctStatements();
+    }
+
+    @Override
+    public List<Expenses> saveExpenses(List<Expenses> expenses) {
+        if (!expenses.isEmpty()){
+            return expensesRepository.saveAll(expenses);
+        }
+        LOGGER.debug("No Expenses to save");
+        return null;
     }
 
     private String generateIdentifier(LocalDate date, String bankReferenceNo, String userId) {
