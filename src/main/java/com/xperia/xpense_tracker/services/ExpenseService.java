@@ -42,4 +42,6 @@ public interface ExpenseService {
     Map<String, String> matchHeaders(List<String> headers);
 
     List<Statements> findDistinctStatementsOfExpenses();
+
+    List<Expenses> saveExpenses(List<Expenses> expenses);
 }

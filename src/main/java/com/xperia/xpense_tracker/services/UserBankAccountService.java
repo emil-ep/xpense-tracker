@@ -11,6 +11,8 @@ public interface UserBankAccountService {
 
     Optional<UserBankAccount> findBankAccount(String bankAccountId, TrackerUser user);
 
+    Optional<List<UserBankAccount>> findBankAccountByLast4Digits(String last4Digits, TrackerUser user);
+
     Optional<List<UserBankAccount>> findBankAccountsOfUser(TrackerUser user);
 
     void upsertBankAccount(TrackerUser user, BankAccountRequest request);

@@ -1,5 +1,6 @@
 package com.xperia.xpense_tracker.controllers;
 
+import com.xperia.xpense_tracker.models.entities.tracker.Expenses;
 import com.xperia.xpense_tracker.models.response.AbstractResponse;
 import com.xperia.xpense_tracker.models.response.ErrorResponse;
 import com.xperia.xpense_tracker.models.response.SuccessResponse;
@@ -8,8 +9,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.xperia.exception.TrackerNotFoundException;
+import org.xperia.models.SharedExpenseModel;
 import org.xperia.models.SharedMailDetails;
 import org.xperia.models.SharedUserSetting;
 import org.xperia.models.UserOauthToken;
@@ -83,4 +91,14 @@ public class InternalController {
     }
 
 
+    @PostMapping(value = "/expense", produces = "application/json")
+    public ResponseEntity<AbstractResponse> saveExpense(@RequestBody SharedExpenseModel expenseModel){
+        try{
+            List<Expenses> expenses = internalService.saveExpense(expenseModel);
+            return ResponseEntity.ok().body(new SuccessResponse(expenses));
+        }catch (Exception ex){
+            LOGGER.error("Unable to save expenses for the user : {}", expenseModel.getUserId(), ex);
+            return ResponseEntity.internalServerError().body(new ErrorResponse("Unable to save expense"));
+        }
+    }
 }

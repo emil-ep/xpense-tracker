@@ -1,7 +1,8 @@
 package com.xperia.xpense_tracker.services;
 
 
-import com.xperia.xpense_tracker.models.entities.tracker.MailDetails;
+import com.xperia.xpense_tracker.models.entities.tracker.Expenses;
+import org.xperia.models.SharedExpenseModel;
 import org.xperia.models.SharedMailDetails;
 import org.xperia.models.SharedUserSetting;
 import org.xperia.models.UserOauthToken;
@@ -19,4 +20,6 @@ public interface InternalService {
     SharedUserSetting findUserSettingsByType(String userEmail, String type);
 
     SharedMailDetails findUserMailDetails(String userEmail);
+
+    List<Expenses> saveExpense(SharedExpenseModel expenseModel);
 }
