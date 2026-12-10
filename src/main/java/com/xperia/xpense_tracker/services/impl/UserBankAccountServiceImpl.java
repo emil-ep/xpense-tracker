@@ -35,6 +35,16 @@ public class UserBankAccountServiceImpl implements UserBankAccountService {
     }
 
     @Override
+    public Optional<List<UserBankAccount>> findBankAccountByLast4Digits(String last4Digits, TrackerUser user) {
+        char[] charsOfLast4Digits = last4Digits.toCharArray();
+        if (charsOfLast4Digits.length != 4){
+            LOGGER.error("Number of characters doesn't match the last4Digits : {}", last4Digits);
+            return Optional.empty();
+        }
+        return bankRepository.findByLastFourDigits(last4Digits, user);
+    }
+
+    @Override
     public Optional<List<UserBankAccount>> findBankAccountsOfUser(TrackerUser user) {
         return bankRepository.findAllByUser(user);
     }
