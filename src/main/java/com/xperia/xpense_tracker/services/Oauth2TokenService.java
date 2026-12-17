@@ -1,7 +1,7 @@
 package com.xperia.xpense_tracker.services;
 
 import com.xperia.xpense_tracker.models.entities.tracker.Oauth2Token;
-import org.xperia.models.UserOauthToken;
+import org.xperia.models.SharedOauthTokenModel;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,9 +12,9 @@ public interface Oauth2TokenService {
 
     Optional<Oauth2Token> getTokenByEmail(String email);
 
-    Optional<UserOauthToken> getTokenByUserId(String userId);
+    Optional<SharedOauthTokenModel> getTokenByUserId(String userId);
 
-    List<UserOauthToken> findAllValidTokens();
+    List<SharedOauthTokenModel> findAllValidTokens();
 
     Oauth2Token refreshAndSaveToken(Oauth2Token token);
 }

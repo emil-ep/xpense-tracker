@@ -18,9 +18,12 @@ import org.xperia.exception.TrackerBadRequestException;
 import org.xperia.exception.TrackerNotFoundException;
 import org.xperia.models.SharedExpenseModel;
 import org.xperia.models.SharedMailDetails;
+import org.xperia.models.SharedOauthTokenModel;
 import org.xperia.models.SharedUserSetting;
-import org.xperia.models.UserOauthToken;
 
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -58,25 +61,25 @@ public class InternalServiceImpl implements InternalService {
     }
 
     @Override
-    public List<UserOauthToken> findUsersWithGoogleAccessToken() {
+    public List<SharedOauthTokenModel> findUsersWithGoogleAccessToken() {
         return this.tokenService.findAllValidTokens();
     }
 
     @Override
-    public UserOauthToken findGoogleUser(String userId) {
-        Optional<UserOauthToken> token =  this.tokenService.getTokenByUserId(userId);
+    public SharedOauthTokenModel findGoogleUser(String userId) {
+        Optional<SharedOauthTokenModel> token =  this.tokenService.getTokenByUserId(userId);
         return token.orElse(null);
     }
 
     @Override
-    public UserOauthToken refreshOAuthToken(String email) throws TrackerNotFoundException{
+    public SharedOauthTokenModel refreshOAuthToken(String email) throws TrackerNotFoundException{
         Optional<Oauth2Token> userToken = this.tokenService.getTokenByEmail(email);
         if (userToken.isEmpty()){
             LOGGER.error("No auth token found for user : {}", email);
             throw new TrackerNotFoundException("No Auth token found for the user " + email);
         }
         Oauth2Token refreshedToken = this.tokenService.refreshAndSaveToken(userToken.get());
-        return new UserOauthToken(
+        return new SharedOauthTokenModel(
                 refreshedToken.getId(),
                 refreshedToken.getAccessToken(),
                 refreshedToken.getRefreshToken(),
@@ -129,16 +132,18 @@ public class InternalServiceImpl implements InternalService {
             LOGGER.error("User with id : {} not found in Xpense tracker while saving live expense ", userId);
             throw new TrackerBadRequestException("User with id " + userId + " not found in Xpense tracker");
         }
-        Optional<List<UserBankAccount>> bankAccounts = userBankAccountService.findBankAccountByLast4Digits(expenseModel.getLast4BankAccountNo(), user.get());
+        Optional<List<UserBankAccount>> bankAccounts = userBankAccountService
+                .findBankAccountByLast4Digits(expenseModel.getLast4BankAccountNo(), user.get());
         if (bankAccounts.isEmpty() || bankAccounts.get().size() > 1){
             LOGGER.error("BankAccount returned is empty or multiple bank account exists with same last 4 digits : {} , " +
                     "userId : {}", expenseModel.getLast4BankAccountNo(), userId);
             throw new TrackerBadRequestException("Bank Account mismatch for the user " + userId);
         }
-        Expenses expenses = new Expenses.ExpenseBuilder(user.get(), null)
+        Expenses expenses = new Expenses.ExpenseBuilder(user.get(), bankAccounts.get().getFirst(), true)
                 .withDescription(expenseModel.getDescription())
                 .setDebit(expenseModel.getDebit())
                 .setCredit(expenseModel.getCredit())
+                .onDate(LocalDate.parse(String.valueOf(expenseModel.getTransactionDate()), DateTimeFormatter.ofPattern("yyyy-MM-dd")))
                 .withBankReferenceNo(expenseModel.getBankReferenceNo())
                 .build();
         return expenseService.saveExpenses(Collections.singletonList(expenses));

@@ -137,7 +137,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 }
                 String transactionDescription = row.get(request.getDescription());
                 Set<Tag> matchedTags = findMatchingTags(userTags, transactionDescription);
-                Expenses expense = new Expenses.ExpenseBuilder(user, bankAccount.get())
+                Expenses expense = new Expenses.ExpenseBuilder(user, bankAccount.get(), false)
                         .onDate(LocalDate.parse(String.valueOf(row.get(request.getTransactionDate())), parsedRowData.getDateTimeFormatter()))
                         .withDescription(transactionDescription)
                         .withBankReferenceNo(row.get(request.getBankReferenceNo()))

@@ -9,7 +9,8 @@ import org.springframework.scheduling.annotation.EnableAsync;
 		"com.xperia.xpense_tracker",
 		"org.xperia.repository",
 		"org.xperia.service",
-		"org.xperia.client"
+		"org.xperia.client",
+		"org.xperia.models"
 })
 @EnableAsync
 @EnableCaching
