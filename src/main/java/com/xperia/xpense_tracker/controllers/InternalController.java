@@ -19,8 +19,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.xperia.exception.TrackerNotFoundException;
 import org.xperia.models.SharedExpenseModel;
 import org.xperia.models.SharedMailDetails;
+import org.xperia.models.SharedOauthTokenModel;
 import org.xperia.models.SharedUserSetting;
-import org.xperia.models.UserOauthToken;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -42,13 +42,13 @@ public class InternalController {
 
     @GetMapping(value = "/users/google", produces = "application/json")
     public ResponseEntity<AbstractResponse> fetchGoogleDetailsOfUsers(){
-        List<UserOauthToken> validTokens = this.internalService.findUsersWithGoogleAccessToken();
+        List<SharedOauthTokenModel> validTokens = this.internalService.findUsersWithGoogleAccessToken();
         return ResponseEntity.ok().body(new SuccessResponse(validTokens));
     }
 
     @GetMapping(value = "/users/{userId}/google")
     public ResponseEntity<AbstractResponse> findGoogleDetailsOfUser(@PathVariable("userId") String userId){
-        UserOauthToken validToken = this.internalService.findGoogleUser(userId);
+        SharedOauthTokenModel validToken = this.internalService.findGoogleUser(userId);
         return ResponseEntity.ok().body(new SuccessResponse(validToken));
     }
 
@@ -83,7 +83,7 @@ public class InternalController {
     public ResponseEntity<AbstractResponse> refreshAccessToken(@RequestParam(value = "email", required = false) String email){
         try{
             email = URLDecoder.decode(email, StandardCharsets.UTF_8);
-            UserOauthToken refreshedToken = this.internalService.refreshOAuthToken(email);
+            SharedOauthTokenModel refreshedToken = this.internalService.refreshOAuthToken(email);
             return ResponseEntity.ok().body(new SuccessResponse(refreshedToken));
         }catch (TrackerNotFoundException ex){
             return ResponseEntity.notFound().build();
