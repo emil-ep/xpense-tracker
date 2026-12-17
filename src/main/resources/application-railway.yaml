@@ -1,0 +1,58 @@
+server:
+  port: ${PORT:8085}
+  address: 0.0.0.0
+
+spring:
+  datasource:
+    tracker:
+      hikari:
+        jdbc-url: ${TRACKER_DATASOURCE_URL}
+        username: ${TRACKER_DATASOURCE_USERNAME}
+        password: ${TRACKER_DATASOURCE_PASSWORD}
+    mf:
+      hikari:
+        jdbc-url: ${MF_DATASOURCE_URL}
+        username: ${MF_DATASOURCE_USERNAME}
+        password: ${MF_DATASOURCE_PASSWORD}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            redirect-uri: ${GOOGLE_REDIRECT_URI}
+
+token:
+  signing:
+    key: ${TOKEN_SIGNING_KEY}
+
+file:
+  upload:
+    path: /data/uploads
+    attachment:
+      path: /data/uploads/attachment
+  cleanup:
+    minimum-age: ${FILE_CLEANUP_MINIMUM_AGE:PT24H}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+frontend:
+  url: ${FRONTEND_URL}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:${FRONTEND_URL}}
+
+xpense:
+  internal:
+    tracker:
+      url: ${XPENSE_TRACKER_INTERNAL_URL}
+      username: ${XPENSE_TRACKER_INTERNAL_USERNAME}
+      password: ${XPENSE_TRACKER_INTERNAL_PASSWORD}

@@ -98,7 +98,7 @@ public class SecurityConfig {
                         .failureHandler((request, response, exception) -> {
                             // This will tell us exactly what's going wrong
                             LOGGER.error("❌ OAuth2 Login Failed: {}", exception.getMessage(), exception);
-                            response.sendRedirect("http://localhost:3000/login?error="
+                            response.sendRedirect(frontendUrl + "/login?error="
                                     + URLEncoder.encode(exception.getMessage(), StandardCharsets.UTF_8));
                         })
                         .tokenEndpoint(token -> token.accessTokenResponseClient(accessTokenResponseClient()))
