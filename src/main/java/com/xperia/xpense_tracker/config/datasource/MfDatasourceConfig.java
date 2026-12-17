@@ -40,7 +40,7 @@ public class MfDatasourceConfig {
 
         return builder
                 .dataSource(dataSource)
-                .packages("org.xperia.entities.mf")
+                .packages("org.xperia.models.entities.mf")
                 .persistenceUnit("mf")
                 .build();
     }

@@ -3,7 +3,18 @@ package com.xperia.xpense_tracker.models.entities.tracker;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.JoinColumn;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -67,6 +78,8 @@ public class Expenses {
     @JsonIgnore
     private UserBankAccount bankAccount;
 
+    private boolean automatedExpense = false;
+
     private Expenses(ExpenseBuilder builder){
         this.description = builder.description;
         this.bankReferenceNo = builder.bankReferenceNo;
@@ -80,6 +93,7 @@ public class Expenses {
         this.attachment = builder.attachment;
         this.statement = builder.statement;
         this.bankAccount = builder.bankAccount;
+        this.automatedExpense = builder.automatedExpense;
     }
 
     private Expenses(String id, ExpenseBuilder builder){
@@ -96,6 +110,7 @@ public class Expenses {
         this.attachment = builder.attachment;
         this.notes = builder.notes;
         this.bankAccount = builder.bankAccount;
+        this.automatedExpense = builder.automatedExpense;
     }
 
     public static class ExpenseBuilder{
@@ -124,11 +139,14 @@ public class Expenses {
 
         private String notes;
 
+        private final boolean automatedExpense;
+
         private UserBankAccount bankAccount;
 
-        public ExpenseBuilder(TrackerUser user, UserBankAccount bankAccount){
+        public ExpenseBuilder(TrackerUser user, UserBankAccount bankAccount, boolean automatedExpense){
             this.user = user;
             this.bankAccount = bankAccount;
+            this.automatedExpense = automatedExpense;
         }
 
         public ExpenseBuilder(Expenses existing){
@@ -144,6 +162,7 @@ public class Expenses {
             this.attachment = existing.attachment;
             this.notes = existing.notes;
             this.bankAccount = existing.bankAccount;
+            this.automatedExpense = existing.automatedExpense;
         }
 
         public ExpenseBuilder onDate(LocalDate transactionDate){

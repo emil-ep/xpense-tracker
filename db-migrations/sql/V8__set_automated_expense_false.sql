@@ -1,0 +1,1 @@
+UPDATE public.expenses SET automated_expense = false;

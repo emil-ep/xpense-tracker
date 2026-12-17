@@ -17,7 +17,7 @@ public interface UserBankAccountRepository extends JpaRepository<UserBankAccount
 
     Optional<List<UserBankAccount>> findAllByUser(TrackerUser user);
 
-    @Query("SELECT u FROM user_bank_account u WHERE RIGHT(u.bankAccountNumber, 4) = :lastFourDigits AND u.user = :user")
+    @Query("SELECT u FROM user_bank_account u WHERE RIGHT(u.accountNumber, 4) = :lastFourDigits AND u.user = :user")
     Optional<List<UserBankAccount>> findByLastFourDigits(@Param("lastFourDigits") String lastFourDigits,
                                                    @Param("user") TrackerUser user);
 }

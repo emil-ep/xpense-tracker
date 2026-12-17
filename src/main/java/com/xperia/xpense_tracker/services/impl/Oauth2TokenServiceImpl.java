@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.xperia.client.GoogleClient;
 import org.xperia.exception.TrackerBadRequestException;
-import org.xperia.models.UserOauthToken;
+import org.xperia.models.SharedOauthTokenModel;
 import org.xperia.models.google.GoogleTokenResponse;
 
 import java.util.List;
@@ -89,13 +89,13 @@ public class Oauth2TokenServiceImpl implements Oauth2TokenService {
     }
 
     @Override
-    public Optional<UserOauthToken> getTokenByUserId(String userId) {
+    public Optional<SharedOauthTokenModel> getTokenByUserId(String userId) {
         Optional<TrackerUser> user = userService.findUserByUserId(userId);
         if (user.isEmpty()){
             return Optional.empty();
         }
         Optional<Oauth2Token> token = oauth2TokenRepository.findByUser(user.get());
-        return token.map(oauth2Token -> new UserOauthToken(
+        return token.map(oauth2Token -> new SharedOauthTokenModel(
                 oauth2Token.getId(),
                 oauth2Token.getAccessToken(),
                 oauth2Token.getRefreshToken(),
@@ -105,10 +105,10 @@ public class Oauth2TokenServiceImpl implements Oauth2TokenService {
     }
 
     @Override
-    public List<UserOauthToken> findAllValidTokens() {
+    public List<SharedOauthTokenModel> findAllValidTokens() {
         List<Oauth2Token> tokens = oauth2TokenRepository.findAll();
         return tokens.stream()
-                .map(token -> new UserOauthToken(
+                .map(token -> new SharedOauthTokenModel(
                         token.getId(),
                         token.getAccessToken(),
                         token.getRefreshToken(),
